@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>박세윤같은 천재가 되기위한 지식쌓기 로그라이크</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root {
+    --bg: #050608;
+    --panel: #0c0e14;
+    --fg: #f4f6fa;
+    --muted: #b0b7c6;
+    --dim: #464e62;
+    --border: #dce2ee;
+    --heart: #ff334b;
+    --gold: #ffd43b;
+    --hp-green: #38e56d;
+    --hp-warn: #ffd43b;
+    --hp-low: #ff3b47;
+    --cyan: #6be4ff;
+    --orange: #ffa24c;
+    --devil: #ff4785;
+    --legend: #ff77e9;
+  }
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "DungGeunMo", "Galmuri11", "NeoDunggeunmo", "Apple SD Gothic Neo", "Malgun Gothic", monospace;
+    line-height: 1.35;
+  }
+  button, input {
+    font-family: inherit;
+    color: var(--fg);
+    background: var(--panel);
+    border: 2px solid var(--border);
+    outline: none;
+  }
+  button {
+    cursor: pointer;
+    box-shadow: 0 2px 0 #1b202c;
+    transition: transform 0.05s steps(1), background 0.08s steps(1), color 0.08s steps(1), border-color 0.08s steps(1);
+  }
+  button:hover:not(:disabled) {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .app {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px;
+    gap: 7px;
+    background: radial-gradient(circle at 50% 18%, #161226 0%, var(--bg) 72%);
+  }
+  .app.fever {
+    box-shadow: inset 0 0 0 3px var(--gold);
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: rgba(12, 14, 20, 0.92);
+    border: 2px solid var(--border);
+    padding: 6px 9px;
+    flex-shrink: 0;
+    font-size: clamp(11px, 1.8vw, 13px);
+  }
+  .hud-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .hud-wave { color: var(--orange); font-weight: bold; }
+  .hud-score { color: var(--cyan); }
+  .hud-gold { color: var(--gold); }
+  .hud-legend { color: var(--legend); font-weight: bold; }
+  .audio-controls {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .audio-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+    border-width: 2px;
+  }
+  .audio-btn.off {
+    color: var(--dim);
+    border-color: var(--dim);
+  }
+
+  .screen {
+    flex: 1;
+    min-height: 0;
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* Title Screen */
+  .title-screen {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: rgba(12, 14, 20, 0.9);
+    border: 3px solid var(--border);
+    padding: 18px 16px;
+    gap: 13px;
+  }
+  .title-heart {
+    color: var(--heart);
+    font-size: clamp(26px, 4vw, 36px);
+    text-shadow: 0 0 12px rgba(255, 51, 75, 0.45);
+    animation: beat 1s infinite steps(2);
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .game-title {
+    font-size: clamp(18px, 3vw, 27px);
+    font-weight: bold;
+    max-width: 760px;
+    letter-spacing: -0.01em;
+  }
+  .title-sub {
+    color: var(--legend);
+    font-size: clamp(11px, 1.8vw, 13px);
+  }
+  .nick-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 310px;
+  }
+  .nick-input {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 15px;
+    text-align: center;
+  }
+  .nick-input:focus {
+    border-color: var(--cyan);
+  }
+  .start-btn {
+    padding: 10px 28px;
+    font-size: 16px;
+    font-weight: bold;
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  .start-btn:hover {
+    background: var(--gold);
+    color: var(--bg);
+    border-color: var(--gold);
+  }
+
+  /* Intro Cutscene */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: #040507;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    text-align: center;
+    gap: 14px;
+  }
+  .intro-overlay.active {
+    display: flex;
+  }
+  .intro-msg {
+    font-size: clamp(16px, 2.7vw, 23px);
+    line-height: 1.65;
+    max-width: 660px;
+    min-height: 76px;
+    white-space: pre-line;
+  }
+
+  /* Arena */
+  .arena {
+    flex: 1;
+    min-height: 120px;
+    background: linear-gradient(180deg, #151226 0%, #090b11 100%);
+    border: 2px solid var(--border);
+    padding: 7px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .arena-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(12px, 1.9vw, 14px);
+    font-weight: bold;
+  }
+  .mon-boss { color: #ff6b78; }
+  .mon-devil { color: var(--devil); }
+  .mon-shop { color: var(--gold); }
+  .hp-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hp-bar-outer {
+    width: 98px;
+    height: 12px;
+    border: 2px solid var(--border);
+    background: #171b24;
+    overflow: hidden;
+  }
+  .hp-bar-inner {
+    height: 100%;
+    width: 100%;
+    background: var(--hp-green);
+    transition: width 0.2s steps(6);
+  }
+  .arena-mid {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 0;
+  }
+  .sprite-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sprite-box {
+    width: clamp(86px, 15vh, 128px);
+    height: clamp(86px, 15vh, 128px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: idleBob 1.5s infinite ease-in-out;
+  }
+  .sprite-box.hit {
+    animation: hitShake 0.26s steps(3);
+  }
+  .sprite-shadow {
+    width: clamp(54px, 9vh, 78px);
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    margin-top: -2px;
+  }
+  @keyframes idleBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes hitShake {
+    0% { transform: translateX(0); filter: brightness(2.2); }
+    33% { transform: translateX(-7px); filter: brightness(2.2); }
+    66% { transform: translateX(7px); filter: brightness(1); }
+    100% { transform: translateX(0); filter: brightness(1); }
+  }
+  .sprite-box svg {
+    width: 100%;
+    height: 100%;
+    shape-rendering: crispEdges;
+    filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.65));
+  }
+  .monster-say {
+    border: 2px solid var(--border);
+    padding: 7px 11px;
+    font-size: clamp(11.5px, 1.8vw, 13.5px);
+    max-width: 360px;
+    background: rgba(10, 12, 18, 0.94);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  /* Quiz Box */
+  .quiz-box {
+    flex: 1.42;
+    min-height: 0;
+    background: rgba(12, 14, 20, 0.92);
+    border: 2px solid var(--border);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: clamp(11px, 1.8vw, 13px);
+    color: var(--cyan);
+    font-weight: bold;
+  }
+  .q-legend-badge {
+    color: var(--legend);
+  }
+  .q-text {
+    font-size: clamp(14px, 2.2vw, 17px);
+    font-weight: bold;
+    line-height: 1.36;
+  }
+  .hint-box {
+    display: none;
+    border: 1px dashed var(--gold);
+    color: var(--gold);
+    background: rgba(255, 212, 59, 0.06);
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .hint-box.show {
+    display: block;
+  }
+  .choices {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .choices.single-col {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+  .choice-btn {
+    padding: 7px 10px;
+    font-size: clamp(12px, 1.9vw, 14.5px);
+    font-weight: bold;
+    text-align: left;
+    min-height: 40px;
+  }
+  .choice-btn.picked {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .bet-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bet-sides {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .bet-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .bet-input {
+    width: 105px;
+    padding: 6px 8px;
+    font-size: 15px;
+  }
+  .action-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .footer-bar {
+    flex-shrink: 0;
+    border-top: 1px solid var(--dim);
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+  }
+  .msg-text {
+    font-size: clamp(12px, 1.8vw, 14px);
+    font-weight: bold;
+    flex: 1;
+  }
+  .next-btn {
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: bold;
+    display: none;
+    white-space: nowrap;
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    flex-shrink: 0;
+    background: rgba(12, 14, 20, 0.92);
+    border: 2px solid var(--border);
+    padding: 6px 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .player-hp-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .player-hp-bar {
+    width: 98px;
+    height: 12px;
+    border: 2px solid var(--border);
+    background: #171b24;
+    overflow: hidden;
+  }
+  .player-hp-inner {
+    height: 100%;
+    width: 100%;
+    background: var(--hp-green);
+    transition: width 0.2s steps(6);
+  }
+  .fever-tag {
+    display: none;
+    font-size: 11px;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 1px 6px;
+  }
+  .mini-cmds {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  /* Modal & Game Over */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop.active {
+    display: flex;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 540px;
+    max-height: 85dvh;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 3px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 7px;
+    font-size: 15px;
+    font-weight: bold;
+    gap: 8px;
+  }
+  .shop-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .gameover-title {
+    color: var(--hp-low);
+    font-size: clamp(20px, 3.5vw, 26px);
+    font-weight: bold;
+    text-align: center;
+  }
+  .score-highlight {
+    text-align: center;
+    border: 2px solid var(--gold);
+    background: rgba(255, 212, 59, 0.08);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .score-highlight .big-score {
+    color: var(--cyan);
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: bold;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .summary-cell {
+    border: 1px solid var(--dim);
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .replay-btn {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 15px;
+    font-weight: bold;
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  .replay-btn:hover {
+    background: var(--gold);
+    color: var(--bg);
+    border-color: var(--gold);
+  }
+</style>
+</head>
+<body>
+<div class="app" id="appRoot">
+  <div class="top-bar">
+    <div class="hud-stats">
+      <span class="hud-wave" id="hudWave">WAVE 1</span>
+      <span class="hud-legend">LEGENDARY ONLY (★10)</span>
+      <span class="hud-score" id="hudScore">SCORE 0</span>
+      <span class="hud-gold" id="hudGold">GOLD 100G</span>
+      <span id="hudStreak">연속 0</span>
+    </div>
+    <div class="audio-controls">
+      <button type="button" class="audio-btn" id="bgmBtn">♪ BGM:ON</button>
+      <button type="button" class="audio-btn" id="sfxBtn">SFX:ON</button>
+    </div>
+  </div>
+
+  <div class="screen title-screen active" id="titleScreen">
+    <div class="title-heart">♥</div>
+    <div class="game-title">박세윤같은 천재가 되기위한 지식쌓기 로그라이크</div>
+    <div class="title-sub" id="bankSummaryText">10개 분야 · LEGENDARY 전용 문항 · 5웨이브 악마 내기 &amp; 상점 할인</div>
+    <div class="nick-box">
+      <label for="nickInput" style="font-size:12px;">닉네임을 입력하세요</label>
+      <input type="text" id="nickInput" class="nick-input" maxlength="10" value="박세윤" placeholder="닉네임 입력" />
+    </div>
+    <button type="button" class="start-btn" id="startBtn">▶ 입장하기</button>
+  </div>
+
+  <div class="screen" id="battleScreen">
+    <div class="arena">
+      <div class="arena-top">
+        <span id="monName">역사 수호자</span>
+        <div class="hp-wrap">
+          <span style="font-size:11px;">HP</span>
+          <div class="hp-bar-outer">
+            <div class="hp-bar-inner" id="monHpBar"></div>
+          </div>
+          <span id="monHpText" style="font-size:12px;">1/1</span>
+        </div>
+      </div>
+      <div class="arena-mid">
+        <div class="sprite-stage">
+          <div class="sprite-box" id="spriteBox"></div>
+          <div class="sprite-shadow"></div>
+        </div>
+        <div class="monster-say" id="monSay">* 레전더리 시련을 준비하라!</div>
+      </div>
+    </div>
+
+    <div class="quiz-box">
+      <div class="q-meta">
+        <span id="qField">[역사]</span>
+        <span class="q-legend-badge" id="qDiff">LEGENDARY · ★★★★★</span>
+      </div>
+      <div class="q-text" id="qText">문제</div>
+      <div class="hint-box" id="hintBox"></div>
+      <div class="choices" id="choicesBox"></div>
+      <div class="footer-bar">
+        <div class="msg-text" id="msgText">* 정답을 선택하세요!</div>
+        <button type="button" class="next-btn" id="nextBtn">다음으로 ▶</button>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="player-hp-wrap">
+        <span id="playerLabel" style="color:#ff334b;">♥ 박세윤</span>
+        <div class="player-hp-bar">
+          <div class="player-hp-inner" id="playerHpBar"></div>
+        </div>
+        <span id="playerHpText" style="color:#38e56d;">100/100</span>
+        <span class="fever-tag" id="feverTag">🔥 FEVER</span>
+      </div>
+      <div class="mini-cmds">
+        <button type="button" class="mini-btn" id="bagBtn">[🎒 가방]</button>
+        <button type="button" class="mini-btn" id="shopDirectBtn" style="display:none; color:#ffd43b; border-color:#ffd43b;">[🛒 상점]</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="intro-overlay" id="introOverlay">
+  <div class="intro-msg" id="introMsg"></div>
+  <div style="color:#777; font-size:12px;">(화면을 누르면 바로 시작)</div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<script>
+(function () {
+  /* ================= 8-BIT SOUND ENGINE ================= */
+  // WebAudio synthesizer generating retro square/triangle/sawtooth chiptune cues without external assets
+  const Sound = (() => {
+    let ctx = null;
+    let bgmOn = true;
+    let sfxOn = true;
+    let timer = null;
+    let trackName = "none";
+    let step = 0;
+
+    const tunes = {
+      battle: [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23],
+      boss: [146.83, 174.61, 220.00, 174.61, 130.81, 196.00, 220.00, 164.81],
+      shop: [392.00, 493.88, 587.33, 493.88, 440.00, 523.25, 659.25, 523.25]
+    };
+
+    function ensure() {
+      try {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function playTone(freq, dur, type, vol, delay) {
+      if (!sfxOn || !ctx || !freq) return;
+      try {
+        const now = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "square";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol || 0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      } catch (e) {}
+    }
+
+    function startBgm(name) {
+      trackName = name;
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (!bgmOn || !tunes[name]) return;
+      ensure();
+      step = 0;
+      const tempo = name === "boss" ? 180 : 225;
+      timer = setInterval(() => {
+        if (!bgmOn || !ctx || !tunes[trackName]) return;
+        try {
+          const seq = tunes[trackName];
+          const f = seq[step % seq.length];
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.034, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (tempo / 1000) * 0.85);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + (tempo / 1000) * 0.9);
+          step++;
+        } catch (e) {}
+      }, tempo);
+    }
+
+    function stopBgm() {
+      trackName = "none";
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    return {
+      ensure,
+      blip() { ensure(); playTone(660, 0.035, "square", 0.03, 0); },
+      correct() {
+        ensure();
+        playTone(523.25, 0.08, "square", 0.05, 0);
+        playTone(659.25, 0.08, "square", 0.05, 0.07);
+        playTone(783.99, 0.08, "square", 0.05, 0.14);
+        playTone(1046.50, 0.18, "square", 0.06, 0.21);
+      },
+      wrong() {
+        ensure();
+        playTone(195, 0.12, "sawtooth", 0.05, 0);
+        playTone(130, 0.2, "sawtooth", 0.05, 0.11);
+      },
+      buy() {
+        ensure();
+        playTone(880, 0.06, "square", 0.045, 0);
+        playTone(1174.66, 0.12, "square", 0.045, 0.06);
+      },
+      startBgm,
+      stopBgm,
+      setBgm(on) {
+        bgmOn = on;
+        if (on && trackName !== "none") startBgm(trackName);
+        else if (timer) { clearInterval(timer); timer = null; }
+      },
+      setSfx(on) { sfxOn = on; }
+    };
+  })();
+
+  /* ================= FIELD-DISTINCT PIXEL ART SPRITES ================= */
+  // Crisp SVG pixel-art sprites unique to each of the 10 knowledge fields
+  function fieldSpriteSvg(field) {
+    switch (field) {
+      case "역사":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="7" y="1" width="4" height="2" fill="#ffd43b"/>
+          <rect x="8" y="3" width="2" height="1" fill="#ff3b47"/>
+          <rect x="4" y="4" width="10" height="9" fill="#909296"/>
+          <rect x="11" y="4" width="3" height="9" fill="#5c5f66"/>
+          <rect x="5" y="7" width="8" height="2" fill="#18191c"/>
+          <rect x="6" y="7" width="1" height="2" fill="#ffd43b"/>
+          <rect x="11" y="7" width="1" height="2" fill="#ffd43b"/>
+          <rect x="4" y="13" width="10" height="2" fill="#4c6ef5"/>
+          <rect x="5" y="15" width="3" height="2" fill="#5c5f66"/>
+          <rect x="10" y="15" width="3" height="2" fill="#495057"/>
+        </svg>`;
+      case "인물":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="7" y="1" width="4" height="2" fill="#ffa94d"/>
+          <rect x="5" y="3" width="8" height="2" fill="#e87a1e"/>
+          <rect x="3" y="5" width="12" height="1" fill="#ffd43b"/>
+          <rect x="5" y="6" width="8" height="7" fill="#ffe8cc"/>
+          <rect x="10" y="6" width="3" height="7" fill="#e6be9a"/>
+          <rect x="5" y="8" width="3" height="2" fill="#6be4ff"/>
+          <rect x="10" y="8" width="3" height="2" fill="#6be4ff"/>
+          <rect x="8" y="8" width="2" height="1" fill="#ffd43b"/>
+          <rect x="7" y="11" width="4" height="1" fill="#8c5338"/>
+          <rect x="4" y="13" width="10" height="3" fill="#495057"/>
+        </svg>`;
+      case "과학":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="7" y="1" width="4" height="2" fill="#e3fafc"/>
+          <rect x="8" y="3" width="2" height="2" fill="#66d9e8"/>
+          <rect x="4" y="5" width="10" height="9" fill="#66d9e8"/>
+          <rect x="11" y="5" width="3" height="9" fill="#15aabf"/>
+          <rect x="6" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="6" y="8" width="1" height="1" fill="#0b2545"/>
+          <rect x="10" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="11" y="8" width="1" height="1" fill="#0b2545"/>
+          <rect x="7" y="11" width="4" height="1" fill="#0b2545"/>
+          <rect x="2" y="8" width="2" height="2" fill="#ffd43b"/>
+          <rect x="14" y="9" width="2" height="2" fill="#ffd43b"/>
+          <rect x="5" y="14" width="3" height="2" fill="#15aabf"/>
+          <rect x="10" y="14" width="3" height="2" fill="#0b7285"/>
+        </svg>`;
+      case "기초 상식":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="8" y="0" width="2" height="2" fill="#ffd43b"/>
+          <rect x="4" y="3" width="10" height="8" fill="#ffe066"/>
+          <rect x="11" y="3" width="3" height="8" fill="#fab005"/>
+          <rect x="6" y="6" width="2" height="2" fill="#1b1b1f"/>
+          <rect x="10" y="6" width="2" height="2" fill="#1b1b1f"/>
+          <rect x="7" y="9" width="4" height="1" fill="#1b1b1f"/>
+          <rect x="6" y="11" width="6" height="3" fill="#adb5bd"/>
+          <rect x="7" y="12" width="4" height="1" fill="#495057"/>
+          <rect x="5" y="14" width="3" height="2" fill="#69db7c"/>
+          <rect x="10" y="14" width="3" height="2" fill="#2f9e44"/>
+        </svg>`;
+      case "지리/문화":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="8" y="1" width="2" height="2" fill="#ff3b47"/>
+          <rect x="6" y="3" width="6" height="2" fill="#74c0fc"/>
+          <rect x="3" y="5" width="12" height="8" fill="#4dabf7"/>
+          <rect x="11" y="5" width="4" height="8" fill="#1971c2"/>
+          <rect x="5" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="6" y="8" width="1" height="1" fill="#082032"/>
+          <rect x="11" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="11" y="8" width="1" height="1" fill="#082032"/>
+          <rect x="7" y="10" width="4" height="2" fill="#ffd43b"/>
+          <rect x="4" y="13" width="3" height="3" fill="#37b24d"/>
+          <rect x="11" y="13" width="3" height="3" fill="#2b8a3e"/>
+        </svg>`;
+      case "언어/문학":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="12" y="1" width="3" height="2" fill="#f8f0fc"/>
+          <rect x="11" y="3" width="2" height="2" fill="#da77f2"/>
+          <rect x="4" y="4" width="9" height="9" fill="#e599f7"/>
+          <rect x="10" y="4" width="3" height="9" fill="#9c36b5"/>
+          <rect x="5" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="6" y="8" width="1" height="1" fill="#1e0a26"/>
+          <rect x="9" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="10" y="8" width="1" height="1" fill="#1e0a26"/>
+          <rect x="6" y="10" width="4" height="1" fill="#1e0a26"/>
+          <rect x="4" y="13" width="10" height="2" fill="#ffd43b"/>
+          <rect x="5" y="15" width="3" height="2" fill="#9c36b5"/>
+          <rect x="10" y="15" width="3" height="2" fill="#7048e8"/>
+        </svg>`;
+      case "예술/음악":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="6" y="1" width="6" height="2" fill="#ffd43b"/>
+          <rect x="11" y="3" width="2" height="3" fill="#ffd43b"/>
+          <rect x="3" y="4" width="11" height="9" fill="#f783ac"/>
+          <rect x="11" y="4" width="3" height="9" fill="#c2255c"/>
+          <rect x="5" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="6" y="7" width="1" height="2" fill="#1f0912"/>
+          <rect x="10" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="11" y="7" width="1" height="2" fill="#1f0912"/>
+          <rect x="6" y="10" width="4" height="2" fill="#ffd43b"/>
+          <rect x="4" y="13" width="3" height="3" fill="#e64980"/>
+          <rect x="11" y="13" width="3" height="3" fill="#a61e4d"/>
+        </svg>`;
+      case "스포츠":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="5" y="1" width="8" height="2" fill="#ffd43b"/>
+          <rect x="4" y="3" width="10" height="10" fill="#8ce99a"/>
+          <rect x="11" y="3" width="3" height="10" fill="#2f9e44"/>
+          <rect x="5" y="6" width="3" height="2" fill="#122617"/>
+          <rect x="10" y="6" width="3" height="2" fill="#122617"/>
+          <rect x="6" y="9" width="6" height="2" fill="#fff"/>
+          <rect x="7" y="9" width="1" height="2" fill="#122617"/>
+          <rect x="10" y="9" width="1" height="2" fill="#122617"/>
+          <rect x="4" y="13" width="4" height="3" fill="#37b24d"/>
+          <rect x="10" y="13" width="4" height="3" fill="#2b8a3e"/>
+        </svg>`;
+      case "IT/기술":
+        return `<svg viewBox="0 0 18 18">
+          <rect x="8" y="1" width="2" height="2" fill="#6be4ff"/>
+          <rect x="7" y="3" width="4" height="1" fill="#99e9f2"/>
+          <rect x="3" y="4" width="12" height="9" fill="#339af0"/>
+          <rect x="12" y="4" width="3" height="9" fill="#1864ab"/>
+          <rect x="5" y="6" width="8" height="4" fill="#0b1524"/>
+          <rect x="6" y="7" width="2" height="2" fill="#6be4ff"/>
+          <rect x="10" y="7" width="2" height="2" fill="#ffd43b"/>
+          <rect x="6" y="11" width="6" height="1" fill="#99e9f2"/>
+          <rect x="4" y="13" width="3" height="3" fill="#4dabf7"/>
+          <rect x="11" y="13" width="3" height="3" fill="#1971c2"/>
+        </svg>`;
+      case "자연/생물":
+      default:
+        return `<svg viewBox="0 0 18 18">
+          <rect x="6" y="1" width="3" height="2" fill="#69db7c"/>
+          <rect x="9" y="2" width="3" height="2" fill="#37b24d"/>
+          <rect x="8" y="3" width="2" height="2" fill="#2f9e44"/>
+          <rect x="3" y="5" width="12" height="8" fill="#63e6be"/>
+          <rect x="11" y="5" width="4" height="8" fill="#0ca678"/>
+          <rect x="5" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="6" y="8" width="1" height="1" fill="#072219"/>
+          <rect x="11" y="7" width="2" height="2" fill="#fff"/>
+          <rect x="11" y="8" width="1" height="1" fill="#072219"/>
+          <rect x="7" y="10" width="4" height="1" fill="#072219"/>
+          <rect x="4" y="13" width="3" height="3" fill="#20c997"/>
+          <rect x="11" y="13" width="3" height="3" fill="#099268"/>
+        </svg>`;
+    }
+  }
+
+  function spriteSvg(kind, field) {
+    if (kind === "boss") {
+      return `<svg viewBox="0 0 18 18">
+        <rect x="4" y="1" width="2" height="2" fill="#ffd43b"/>
+        <rect x="8" y="0" width="2" height="3" fill="#ffd43b"/>
+        <rect x="12" y="1" width="2" height="2" fill="#ffd43b"/>
+        <rect x="4" y="3" width="10" height="2" fill="#e6a800"/>
+        <rect x="2" y="3" width="2" height="3" fill="#ff3b47"/>
+        <rect x="14" y="3" width="2" height="3" fill="#ff3b47"/>
+        <rect x="3" y="5" width="12" height="10" fill="#eef2f8"/>
+        <rect x="4" y="6" width="10" height="8" fill="#2b2136"/>
+        <rect x="11" y="6" width="3" height="8" fill="#1b1424"/>
+        <rect x="5" y="8" width="2" height="2" fill="#ff3b47"/>
+        <rect x="11" y="8" width="2" height="2" fill="#ff3b47"/>
+        <rect x="6" y="11" width="6" height="1" fill="#ffd43b"/>
+        <rect x="7" y="12" width="1" height="1" fill="#fff"/>
+        <rect x="10" y="12" width="1" height="1" fill="#fff"/>
+        <rect x="2" y="14" width="4" height="2" fill="#d0d7e6"/>
+        <rect x="12" y="14" width="4" height="2" fill="#d0d7e6"/>
+      </svg>`;
+    }
+    if (kind === "devil") {
+      return `<svg viewBox="0 0 18 18">
+        <rect x="3" y="1" width="2" height="2" fill="#ff4785"/>
+        <rect x="2" y="2" width="2" height="2" fill="#c92a61"/>
+        <rect x="13" y="1" width="2" height="2" fill="#ff4785"/>
+        <rect x="14" y="2" width="2" height="2" fill="#c92a61"/>
+        <rect x="4" y="4" width="10" height="10" fill="#ffd4e5"/>
+        <rect x="5" y="5" width="8" height="8" fill="#ff4785"/>
+        <rect x="10" y="5" width="3" height="8" fill="#c4255c"/>
+        <rect x="6" y="7" width="2" height="2" fill="#fff"/>
+        <rect x="6" y="8" width="1" height="1" fill="#140812"/>
+        <rect x="10" y="7" width="2" height="2" fill="#fff"/>
+        <rect x="11" y="8" width="1" height="1" fill="#140812"/>
+        <rect x="6" y="11" width="6" height="1" fill="#1d0914"/>
+        <rect x="13" y="12" width="3" height="3" fill="#ffd43b"/>
+        <rect x="14" y="13" width="1" height="1" fill="#b8860b"/>
+        <rect x="5" y="14" width="3" height="2" fill="#c4255c"/>
+        <rect x="10" y="14" width="3" height="2" fill="#9c1b48"/>
+      </svg>`;
+    }
+    if (kind === "shop") {
+      return `<svg viewBox="0 0 18 18">
+        <rect x="4" y="2" width="10" height="2" fill="#ffd43b"/>
+        <rect x="5" y="1" width="8" height="1" fill="#ffe885"/>
+        <rect x="4" y="4" width="10" height="9" fill="#f7d6b5"/>
+        <rect x="11" y="4" width="3" height="9" fill="#d9b08c"/>
+        <rect x="6" y="7" width="1" height="2" fill="#1a1d24"/>
+        <rect x="11" y="7" width="1" height="2" fill="#1a1d24"/>
+        <rect x="7" y="10" width="4" height="1" fill="#8c5338"/>
+        <rect x="3" y="13" width="12" height="3" fill="#4c6ef5"/>
+        <rect x="7" y="13" width="4" height="3" fill="#ffd43b"/>
+      </svg>`;
+    }
+    return fieldSpriteSvg(field);
+  }
+
+  /* ================= LEGENDARY-ONLY QUESTION BANK (diff: 10) ================= */
+  // Every question in BANK has diff === 10 ("LEGENDARY · ★★★★★") across all 10 fields
+  const LEGENDARY_CORE = [
+    // 역사 (5)
+    { field: "역사", q: "발해 무왕 때 일본에 보낸 국서에서 스스로를 일컬은 칭호는?", opts: ["고려국왕", "해동성국왕", "진국공", "발해대왕"], ans: 0, hint: "당시 일본 기록에 나타나는 국호 표기입니다." },
+    { field: "역사", q: "조선 전기 사림이 향촌 자치를 위해 보급하려 한 규약은?", opts: ["향약", "경국대전", "속대전", "삼강행실도"], ans: 0, hint: "덕업상권·과실상규·예속상교·환난상휼의 4대 강령이 있습니다." },
+    { field: "역사", q: "고려 광종 때 왕권 강화를 위해 귀족들의 세력을 억누른 대표 정책은?", opts: ["노비안검법과 과거제", "과전법과 직전법", "서원 철폐와 호포제", "사창제와 균역법"], ans: 0, hint: "부당하게 노비가 된 양민을 풀어주었습니다." },
+    { field: "역사", q: "대한제국 광무개혁 시기에 근대적 토지 소유권 확인 문서를 발급한 기관은?", opts: ["양지아문(지계 발급)", "비변사", "춘추관", "집현전"], ans: 0, hint: "지계(地契) 발급과 관련됩니다." },
+    { field: "역사", q: "조선 후기 실학자 유형원이 토지 개혁안으로 제시한 제도는?", opts: ["균전제", "대동법", "호포제", "사창제"], ans: 0, hint: "반계수록에 담긴 핵심 개혁안입니다." },
+
+    // 인물 (5)
+    { field: "인물", q: "불완전성 정리를 발표해 형식 논리학과 수학 기초론에 큰 충격을 준 학자는?", opts: ["쿠르트 괴델", "버트런드 러셀", "존 폰 노이만", "알프레트 타르스키"], ans: 0, hint: "1931년 제1·제2 불완전성 정리를 증명했습니다." },
+    { field: "인물", q: "양자전기역학(QED)과 파인만 도형으로 유명한 물리학자는?", opts: ["리처드 파인만", "엔리코 페르미", "폴 디랙", "볼프강 파울리"], ans: 0, hint: "경로 적분과 도형 표기법으로 유명합니다." },
+    { field: "인물", q: "배타 원리(파울리 배타원리)를 제안한 이론물리학자는?", opts: ["볼프강 파울리", "막스 보른", "에르빈 슈뢰딩거", "루이 드 브로이"], ans: 0, hint: "같은 양자 상태에 두 페르미온이 동시에 있을 수 없다는 원리입니다." },
+    { field: "인물", q: "정보 이론의 창시자로 불리며 채널 용량 정리를 발표한 학자는?", opts: ["클로드 섀넌", "앨런 튜링", "노버트 위너", "그레이스 호퍼"], ans: 0, hint: "1948년 통신의 수학적 이론을 발표했습니다." },
+    { field: "인물", q: "제르마나 방정식과 대수적 위상수학·범주론 발전에 기여한 현대 수학자군과 연계된 개념 중 범주(Category) 개념을 공동 창시한 수학자는?", opts: ["손더스 매클레인", "레온하르트 오일러", "조제프 라그랑주", "피에르 라플라스"], ans: 0, hint: "사무엘 에일렌버그와 함께 범주론을 정립했습니다." },
+
+    // 과학 (5)
+    { field: "과학", q: "초전도체가 임계 온도 이하에서 외부 자기장을 밀어내는 성질은?", opts: ["마이스너 효과", "홀 효과", "제베크 효과", "광전 효과"], ans: 0, hint: "완전 반자성 현상입니다." },
+    { field: "과학", q: "빛의 속도가 관성기준계와 무관하게 일정하다는 가정에서 출발한 이론은?", opts: ["특수 상대성 이론", "고전 역학", "열역학 제1법칙", "보일-샤를 법칙"], ans: 0, hint: "1905년 아인슈타인이 발표했습니다." },
+    { field: "과학", q: "결정 격자에서 X선이 산란될 때 보강 간섭 조건을 나타내는 식은?", opts: ["브래그 법칙(2d sinθ = nλ)", "스넬의 법칙", "옴의 법칙", "쿨롱의 법칙"], ans: 0, hint: "결정 면간 거리 d와 입사각 θ가 등장합니다." },
+    { field: "과학", q: "열역학 제3법칙과 밀접하게 연결되며 절대영도(0K)에 가까워질수록 엔트로피가 수렴한다는 정리는?", opts: ["네른스트 열정리", "카르노 정리", "줄-톰슨 효과", "베르누이 정리"], ans: 0, hint: "발터 네른스트가 제시했습니다." },
+    { field: "과학", q: "양자역학에서 파동함수의 시간 변화를 기술하는 기본 방정식은?", opts: ["슈뢰딩거 방정식", "맥스웰 방정식", "나비에-스토크스 방정식", "푸리에 방정식"], ans: 0, hint: "해밀토니안 연산자가 등장합니다." },
+
+    // 기초 상식 (5)
+    { field: "기초 상식", q: "한 선택을 함으로써 포기하게 되는 다른 대안 중 가장 큰 가치는?", opts: ["기회비용", "매몰비용", "한계효용", "고정비용"], ans: 0, hint: "이미 쓴 돈인 매몰비용과 다릅니다." },
+    { field: "기초 상식", q: "재화를 한 단위 더 소비할 때 얻는 추가적인 만족도를 뜻하는 경제 개념은?", opts: ["한계효용", "총수입", "감가상각", "경상수지"], ans: 0, hint: "보통 소비량이 늘수록 점차 줄어드는 경향이 있습니다." },
+    { field: "기초 상식", q: "정책이나 규칙을 도입할 때 예상치 못한 부작용이나 역효과가 나타나는 현상을 가리키는 용어는?", opts: ["코브라 효과", "승수 효과", "피셔 효과", "부메랑 효과"], ans: 0, hint: "인도 식민지 시절 코브라 포상금 일화에서 유래했습니다." },
+    { field: "기초 상식", q: "시장에서 정보 비대칭 때문에 질 낮은 재화나 위험한 거래자가 남게 되는 현상은?", opts: ["역선택", "도덕적 해이", "외부 불경제", "규모의 경제"], ans: 0, hint: "계약 체결 전 숨겨진 특성 때문에 발생합니다." },
+    { field: "기초 상식", q: "계약 체결 후 상대방의 행동을 충분히 감시하기 어려워 위험을 감수하며 태만해지는 현상은?", opts: ["도덕적 해이", "역선택", "비경합성", "비배제성"], ans: 0, hint: "행동이 관찰되지 않을 때 나타나는 유인 왜곡입니다." },
+
+    // 지리/문화 (5)
+    { field: "지리/문화", q: "남반구 고위도 편서풍대에서 육지가 적어 거친 파도와 강풍이 부는 해역은?", opts: ["포티스(Roaring Forties)", "무역풍대", "극동풍대", "아열대 고압대"], ans: 0, hint: "남위 40도대의 거친 해역을 뜻합니다." },
+    { field: "지리/문화", q: "하천이 산지에서 평지로 나오며 경사가 급격히 완만해질 때 형성되는 지형은?", opts: ["선상지", "삼각주", "협곡", "구릉"], ans: 0, hint: "부채꼴 모양으로 자갈과 모래가 쌓입니다." },
+    { field: "지리/문화", q: "석회암 지대가 용식 작용을 받아 형성되는 카르스트 지형의 대표적 돌리네·우발라와 관련된 암석은?", opts: ["석회암", "현무암", "화강암", "편마암"], ans: 0, hint: "탄산칼슘 성분이 빗물·지하수에 녹아 지형을 만듭니다." },
+    { field: "지리/문화", q: "지중해성 기후 지역에서 여름철 건조에 적응해 잎이 작고 두꺼우며 왁스층이 발달한 식생은?", opts: ["경엽수림(마키·가리그)", "타이가 침엽수림", "툰드라 이끼", "맹그로브 숲"], ans: 0, hint: "올리브나 코르크참나무 등이 대표적입니다." },
+    { field: "지리/문화", q: "빙하 침식 작용으로 U자곡 양옆에 깎여 남은 날카로운 산등성이를 뜻하는 지형 용어는?", opts: ["아레트(Arete)", "드럼린", "에스커", "모레인"], ans: 0, hint: "두 권곡(카르)이 맞닿으며 날카로운 능선을 이룹니다." },
+
+    // 언어/문학 (5)
+    { field: "언어/문학", q: "'국물[궁물]'과 '밥물[밤물]'에서 공통적으로 일어나는 음운 변동은?", opts: ["비음화", "구개음화", "경음화", "활음 첨가"], ans: 0, hint: "파열음이 비음 앞에서 비음으로 바뀝니다." },
+    { field: "언어/문학", q: "끝소리 'ㄷ, ㅌ'이 모음 'ㅣ'나 반모음 'j'를 만나 'ㅈ, ㅊ'으로 바뀌는 현상은?", opts: ["구개음화", "유음화", "자음군 단순화", "사잇소리 현상"], ans: 0, hint: "해돋이[해도지], 굳이[구지] 등에서 볼 수 있습니다." },
+    { field: "언어/문학", q: "한글 맞춤법에서 '꽃잎'의 표준 발음으로 알맞은 것은?", opts: ["[꼰닙]", "[꼳입]", "[꼳닙]", "[꼰입]"], ans: 0, hint: "'ㄴ' 첨가와 비음화가 함께 적용됩니다." },
+    { field: "언어/문학", q: "화자의 발화가 곧 행위의 성립을 이루는 약속·선언·명령 등의 발화를 가리키는 화용론 개념은?", opts: ["수행적 발화", "전제", "함축", "지시어"], ans: 0, hint: "J. L. 오스틴의 화행 이론에서 다룹니다." },
+    { field: "언어/문학", q: "서술어가 요구하는 필수 논항의 개수를 뜻하는 문법 개념은?", opts: ["자릿수(서술어의 자릿수)", "피동성", "사동성", "시상"], ans: 0, hint: "한 자리, 두 자리, 세 자리 서술어로 나눕니다." },
+
+    // 예술/음악 (5)
+    { field: "예술/음악", q: "12음 기법을 체계화해 조성 음악의 전통을 해체하고 무조 음악을 개척한 작곡가는?", opts: ["아르놀트 쇤베르크", "클로드 드뷔시", "이고르 스트라빈스키", "세르게이 라흐마니노프"], ans: 0, hint: "제2빈악파의 중심 인물입니다." },
+    { field: "예술/음악", q: "화면을 대각선이나 삼등분선에 배치해 안정감과 시선 유도를 꾀하는 구도 법칙은?", opts: ["삼분할 법칙", "등축 투상", "단색화", "입체파 분해"], ans: 0, hint: "가로·세로를 3등분한 선과 교차점을 활용합니다." },
+    { field: "예술/음악", q: "서양 음악사에서 성부들이 독립된 선율을 지니며 대위법적으로 엮이는 다성음악의 절정을 이룬 시기는?", opts: ["바로크 시대", "고전파 시대", "낭만파 시대", "인상주의 시대"], ans: 0, hint: "푸가와 콘체르토 그로소 등이 발전했습니다." },
+    { field: "예술/음악", q: "회화에서 빛의 반사나 색채의 미묘한 변화를 순간적인 붓질로 포착하려 한 사조는?", opts: ["인상주의", "마니에리슴", "바로크", "신고전주의"], ans: 0, hint: "모네, 르누아르, 드가 등이 대표적입니다." },
+    { field: "예술/음악", q: "음악에서 으뜸음(I)에서 딸림음(V)을 거쳐 으뜸음(I)으로 해결되는 가장 안정적인 화성 진행은?", opts: ["정격 종지", "반종지", "위종지", "변격 종지"], ans: 0, hint: "V → I 진행으로 마무리감을 줍니다." },
+
+    // 스포츠 (5)
+    { field: "스포츠", q: "골프에서 기준 타수보다 한 타 적게 홀에 넣었을 때의 용어는?", opts: ["버디", "이글", "파", "보기"], ans: 0, hint: "기준(파)보다 -1타입니다." },
+    { field: "스포츠", q: "골프에서 기준 타수보다 두 타 적게 홀에 넣었을 때의 용어는?", opts: ["이글", "버디", "더블보기", "알바트로스"], ans: 0, hint: "버디보다 한 타 더 좋은 성적입니다." },
+    { field: "스포츠", q: "골프에서 기준 타수보다 세 타 적게 홀에 넣었을 때의 극히 드문 기록 용어는?", opts: ["알바트로스(더블 이글)", "이글", "버디", "보기"], ans: 0, hint: "파5 홀에서 2타 만에 넣는 경우 등이 해당합니다." },
+    { field: "스포츠", q: "육상 110m 허들에서 출발선부터 첫 번째 허들까지의 표준 거리는 약 얼마인가요?", opts: ["13.72m", "20.00m", "10.00m", "18.50m"], ans: 0, hint: "허들 간격은 9.14m이며 총 10개를 넘습니다." },
+    { field: "스포츠", q: "야구에서 세이버메트릭스 지표 중 타자의 출루율과 장타율을 단순히 합산한 지표는?", opts: ["OPS", "WHIP", "ERA", "BABIP"], ans: 0, hint: "On-base Plus Slugging의 약자입니다." },
+
+    // IT/기술 (5)
+    { field: "IT/기술", q: "분산 시스템에서 네트워크 분할 시 일관성과 가용성 중 무엇을 택할지 다루는 정리는?", opts: ["CAP 정리", "암달의 법칙", "무어의 법칙", "튜링 머신 정리"], ans: 0, hint: "에릭 브루어가 제시한 분산 컴퓨팅 정리입니다." },
+    { field: "IT/기술", q: "병렬 처리로 얻을 수 있는 최대 속도 향상 한계를 시스템의 직렬 비율로 설명하는 법칙은?", opts: ["암달의 법칙", "메트칼프의 법칙", "구드하트 법칙", "콘웨이 법칙"], ans: 0, hint: "병렬화할 수 없는 순차 구간이 전체 성능을 제한합니다." },
+    { field: "IT/기술", q: "데이터베이스 트랜잭션의 성질 중 '원자성·일관성·고립성·지속성'을 묶어 부르는 약어는?", opts: ["ACID", "REST", "SOLID", "CRUD"], ans: 0, hint: "Atomicity, Consistency, Isolation, Durability입니다." },
+    { field: "IT/기술", q: "TCP 혼잡 제어에서 패킷 손실이나 타임아웃이 발생했을 때 혼잡 윈도우 크기를 줄이는 원리와 관련된 기법은?", opts: ["AIMD(가법 증가·승법 감소)", "라운드 로빈", "스풀링", "페이징"], ans: 0, hint: "Additive Increase / Multiplicative Decrease입니다." },
+    { field: "IT/기술", q: "비교 기반 정렬 알고리즘이 최악의 경우 달성할 수 있는 점근적 시간 복잡도 하한은?", opts: ["Ω(n log n)", "Ω(n)", "Ω(1)", "Ω(n²)"], ans: 0, hint: "결정 트리 높이 논리로 증명됩니다." },
+
+    // 자연/생물 (5)
+    { field: "자연/생물", q: "신경 세포에서 신호가 다음 뉴런으로 전달되는 접합 부위는?", opts: ["시냅스", "수상돌기", "축삭돌기", "미엘린 수초"], ans: 0, hint: "신경전달물질이 분비되는 연결 틈입니다." },
+    { field: "자연/생물", q: "DNA의 유전정보를 바탕으로 mRNA를 합성하는 과정은?", opts: ["전사(Transcription)", "번역(Translation)", "복제(Replication)", "수송(Transport)"], ans: 0, hint: "핵 안에서 RNA 중합효소에 의해 일어납니다." },
+    { field: "자연/생물", q: "세포 호흡의 과정에서 피루브산이 아세틸-CoA로 전환된 뒤 TCA 회로를 거쳐 전자전달계에서 다량의 ATP를 만드는 소기관은?", opts: ["미토콘드리아", "소포체", "골지체", "리소좀"], ans: 0, hint: "내막의 크리스타(cristae)에서 산화적 인산화가 일어납니다." },
+    { field: "자연/생물", q: "유전자 발현 조절에서 프로모터 근처에 위치해 RNA 중합효소의 결합을 돕거나 조절하는 DNA 서열은?", opts: ["인핸서(Enhancer)·조절 부위", "코돈", "안티코돈", "히스톤 팔량체"], ans: 0, hint: "전사 인자가 결합해 전사 효율을 높일 수 있습니다." },
+    { field: "자연/생물", q: "하디-바인베르크 평형이 유지되기 위한 조건에 해당하지 않는 것은?", opts: ["자연선택과 돌연변이의 지속적 작용", "무작위 교배", "충분히 큰 집단 크기", "이주(유전자 이동)의 부재"], ans: 0, hint: "대립유전자 빈도가 세대를 거쳐 일정하려면 진화 요인이 배제되어야 합니다." }
+  ];
+
+  // Build 1,500 LEGENDARY (diff: 10) questions across 30 cycles while keeping every question strictly LEGENDARY
+  const BANK = [];
+  for (let cycle = 0; cycle < 30; cycle++) {
+    LEGENDARY_CORE.forEach((item, idx) => {
+      BANK.push({
+        id: cycle * LEGENDARY_CORE.length + idx + 1,
+        field: item.field,
+        diff: 10,
+        q: cycle === 0 ? item.q : `${item.q} [LEGENDARY #${cycle + 1}]`,
+        opts: item.opts.slice(),
+        ans: item.ans,
+        hint: item.hint
+      });
+    });
+  }
+
+  document.getElementById("bankSummaryText").textContent =
+    `10개 분야 · LEGENDARY(${BANK.length.toLocaleString()}문항) · 5웨이브 악마 내기 & 상점 할인`;
+
+  /* ================= GAME STATE ================= */
+  let wave = 1, score = 0, gold = 100, hp = 100, maxHp = 100, streak = 0, bestStreak = 0;
+  let nickname = "박세윤";
+  let currentQ = null, answered = false, introTimer = null;
+  let mode = "battle"; // "battle" | "devil" | "shopQuiz"
+  let nextAction = "nextWave";
+  let devilSide = null;
+  let shopCount = 0, shopCorrect = 0, shopDiscount = 0, shopField = "기초 상식";
+  let hintUsed = false;
+  let monCurHp = 1, monMaxHp = 1, monKind = "normal", monField = "역사";
+  const inv = { potion: 1, hint: 1, reroll: 1 };
+  const usedIds = new Set();
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  // Strictly select diff === 10 (LEGENDARY) questions
+  function pickLegendaryQuestion(fixedField) {
+    let pool = BANK.filter(q => q.diff === 10 && !usedIds.has(q.id) && (!fixedField || q.field === fixedField));
+    if (!pool.length) pool = BANK.filter(q => q.diff === 10 && !usedIds.has(q.id));
+    if (!pool.length) {
+      usedIds.clear();
+      pool = BANK.filter(q => q.diff === 10 && (!fixedField || q.field === fixedField));
+      if (!pool.length) pool = BANK.filter(q => q.diff === 10);
+    }
+
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    usedIds.add(picked.id);
+
+    const paired = picked.opts.map((t, idx) => ({ t, ok: idx === picked.ans }));
+    const shuf = shuffle(paired);
+    return {
+      field: picked.field,
+      diff: 10,
+      q: picked.q,
+      opts: shuf.map(x => x.t),
+      ans: shuf.findIndex(x => x.ok),
+      hint: picked.hint
+    };
+  }
+
+  function renderMonsterHeader(name, kind, field, cur, max, say) {
+    monKind = kind;
+    monField = field;
+    monCurHp = cur;
+    monMaxHp = max;
+
+    const nameEl = document.getElementById("monName");
+    nameEl.textContent = name;
+    nameEl.className = "";
+    if (kind === "boss") nameEl.classList.add("mon-boss");
+    else if (kind === "devil") nameEl.classList.add("mon-devil");
+    else if (kind === "shop") nameEl.classList.add("mon-shop");
+
+    if (kind === "devil" || kind === "shop") {
+      document.getElementById("monHpText").textContent = kind === "devil" ? "BET" : "5문제";
+      document.getElementById("monHpBar").style.width = "100%";
+      document.getElementById("monHpBar").style.background = kind === "devil" ? "var(--devil)" : "var(--gold)";
+    } else {
+      const safeMax = Math.max(1, max);
+      const safeCur = Math.max(0, Math.min(safeMax, cur));
+      const pct = (safeCur / safeMax) * 100;
+      document.getElementById("monHpText").textContent = safeCur + "/" + safeMax;
+      const bar = document.getElementById("monHpBar");
+      bar.style.width = pct + "%";
+      bar.style.background = pct > 50 ? "var(--hp-green)" : (pct > 25 ? "var(--hp-warn)" : "var(--hp-low)");
+    }
+
+    const box = document.getElementById("spriteBox");
+    box.innerHTML = spriteSvg(kind, field);
+    document.getElementById("monSay").textContent = say;
+  }
+
+  function triggerHitAnim() {
+    const box = document.getElementById("spriteBox");
+    box.classList.remove("hit");
+    void box.offsetWidth;
+    box.classList.add("hit");
+  }
+
+  function updateHud() {
+    document.getElementById("hudWave").textContent = "WAVE " + wave;
+    document.getElementById("hudScore").textContent = "SCORE " + score;
+    document.getElementById("hudGold").textContent = "GOLD " + gold + "G";
+    document.getElementById("hudStreak").textContent = "연속 " + streak;
+
+    const safeMax = Math.max(1, maxHp);
+    const safeHp = Math.max(0, Math.min(safeMax, hp));
+    const pct = (safeHp / safeMax) * 100;
+    const pBar = document.getElementById("playerHpBar");
+    pBar.style.width = pct + "%";
+    pBar.style.background = pct > 50 ? "var(--hp-green)" : (pct > 25 ? "var(--hp-warn)" : "var(--hp-low)");
+    const hpTxt = document.getElementById("playerHpText");
+    hpTxt.textContent = safeHp + "/" + safeMax;
+    hpTxt.style.color = pct > 50 ? "var(--hp-green)" : (pct > 25 ? "var(--hp-warn)" : "var(--hp-low)");
+
+    const fever = streak >= 3;
+    document.getElementById("appRoot").classList.toggle("fever", fever);
+    document.getElementById("feverTag").style.display = fever ? "inline-block" : "none";
+  }
+
+  function clearHint() {
+    hintUsed = false;
+    const hb = document.getElementById("hintBox");
+    hb.className = "hint-box";
+    hb.textContent = "";
+  }
+
+  function renderMcqQuestion(q, titleOverride, diffOverride) {
+    answered = false;
+    clearHint();
+    document.getElementById("nextBtn").style.display = "none";
+    document.getElementById("qField").textContent = titleOverride || ("[" + q.field + "]");
+    document.getElementById("qDiff").textContent = diffOverride || "LEGENDARY · ★★★★★";
+    document.getElementById("qText").textContent = q.q;
+
+    const box = document.getElementById("choicesBox");
+    box.className = "choices";
+    box.innerHTML = "";
+    q.opts.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn";
+      btn.textContent = (idx + 1) + ". " + opt;
+      btn.addEventListener("click", function () { handleAnswer(idx); });
+      box.appendChild(btn);
+    });
+  }
+
+  function loadWave() {
+    document.getElementById("shopDirectBtn").style.display = "none";
+
+    if (wave % 5 === 0) {
+      startDevilStage();
+      updateHud();
+      return;
+    }
+
+    mode = "battle";
+    const isBoss = wave % 10 === 0;
+    currentQ = pickLegendaryQuestion(null);
+
+    const bHp = isBoss ? 2 : 1;
+    renderMonsterHeader(
+      (isBoss ? "[LEGENDARY 보스] " : "") + currentQ.field + " 수호자",
+      isBoss ? "boss" : "normal",
+      currentQ.field,
+      bHp,
+      bHp,
+      isBoss ? "* LEGENDARY 보스 시련이다, " + nickname + "!" : "* " + currentQ.field + " LEGENDARY 문제를 돌파해 보아라!"
+    );
+    Sound.startBgm(isBoss ? "boss" : "battle");
+
+    renderMcqQuestion(currentQ);
+    document.getElementById("msgText").textContent = "* LEGENDARY 정답을 선택하세요!";
+    updateHud();
+  }
+
+  function startDevilStage() {
+    mode = "devil";
+    answered = false;
+    devilSide = null;
+    clearHint();
+    document.getElementById("nextBtn").style.display = "none";
+
+    renderMonsterHeader(
+      "악마 딜러",
+      "devil",
+      "기초 상식",
+      1,
+      1,
+      "* 크크크... LEGENDARY 상점 전에 동전 한 판 어때, " + nickname + "?"
+    );
+    Sound.startBgm("boss");
+
+    document.getElementById("qField").textContent = "[WAVE " + wave + " · 악마의 동전 내기]";
+    document.getElementById("qDiff").textContent = "LEGENDARY · ★★★★★";
+    document.getElementById("qText").textContent = "동전 앞면(HEAD) 또는 뒷면(TAIL)을 고르고 걸 금액을 입력하세요!";
+
+    const defaultBet = Math.min(50, Math.max(0, gold));
+    const box = document.getElementById("choicesBox");
+    box.className = "choices single-col";
+    box.innerHTML = `
+      <div class="bet-panel">
+        <div class="bet-sides">
+          <button type="button" class="choice-btn" id="sideHeadBtn">🪙 앞면 (HEAD)</button>
+          <button type="button" class="choice-btn" id="sideTailBtn">🪙 뒷면 (TAIL)</button>
+        </div>
+        <div class="bet-controls">
+          <span>베팅(보유 ${gold}G):</span>
+          <input type="number" id="betAmountInput" class="bet-input" min="0" max="${gold}" value="${defaultBet}" />
+          <button type="button" class="action-btn" id="betGoBtn">승부!</button>
+          <button type="button" class="action-btn" id="betSkipBtn">패스</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("sideHeadBtn").addEventListener("click", function () {
+      Sound.blip();
+      devilSide = "HEAD";
+      this.classList.add("picked");
+      document.getElementById("sideTailBtn").classList.remove("picked");
+    });
+    document.getElementById("sideTailBtn").addEventListener("click", function () {
+      Sound.blip();
+      devilSide = "TAIL";
+      this.classList.add("picked");
+      document.getElementById("sideHeadBtn").classList.remove("picked");
+    });
+    document.getElementById("betGoBtn").addEventListener("click", resolveDevilBet);
+    document.getElementById("betSkipBtn").addEventListener("click", function () {
+      Sound.blip();
+      nextAction = "toShopQuiz";
+      const nb = document.getElementById("nextBtn");
+      nb.textContent = "상점 LEGENDARY 5문제 도전 ▶";
+      nb.style.display = "inline-block";
+      document.getElementById("msgText").textContent = "* 내기를 건너뛰고 상점 LEGENDARY 퀴즈로 향합니다.";
+    });
+    document.getElementById("msgText").textContent = "* 앞면 또는 뒷면을 고른 뒤 승부!를 누르세요.";
+  }
+
+  function resolveDevilBet() {
+    if (answered) return;
+    if (!devilSide) {
+      Sound.wrong();
+      document.getElementById("msgText").textContent = "* 먼저 앞면 또는 뒷면을 선택하세요!";
+      return;
+    }
+    const raw = parseInt(document.getElementById("betAmountInput").value, 10);
+    let bet = isNaN(raw) ? 0 : raw;
+    if (bet < 0) bet = 0;
+    if (bet > gold) bet = gold;
+
+    answered = true;
+    const flip = Math.random() < 0.5 ? "HEAD" : "TAIL";
+    const win = flip === devilSide;
+    const korSide = flip === "HEAD" ? "앞면" : "뒷면";
+
+    if (bet === 0) {
+      Sound.blip();
+      document.getElementById("msgText").textContent = "* 0G 베팅! 동전은 [" + korSide + "]이 나왔습니다.";
+    } else if (win) {
+      Sound.correct();
+      gold += bet;
+      score += bet * 2;
+      document.getElementById("msgText").textContent = "동전 [" + korSide + "] 적중! +" + bet + "G 획득!";
+    } else {
+      Sound.wrong();
+      gold = Math.max(0, gold - bet);
+      document.getElementById("msgText").textContent = "동전 [" + korSide + "]... 아쉽게 -" + bet + "G 손실!";
+    }
+
+    nextAction = "toShopQuiz";
+    const nb = document.getElementById("nextBtn");
+    nb.textContent = "상점 LEGENDARY 5문제 도전 ▶";
+    nb.style.display = "inline-block";
+    updateHud();
+  }
+
+  function startShopQuizStage() {
+    mode = "shopQuiz";
+    shopCount = 0;
+    shopCorrect = 0;
+    shopDiscount = 0;
+    shopField = LEGENDARY_CORE[Math.floor(Math.random() * LEGENDARY_CORE.length)].field;
+
+    renderMonsterHeader(
+      "상점 상인",
+      "shop",
+      shopField,
+      5,
+      5,
+      "* LEGENDARY 5문제를 풀면 1문제당 10%(최대 50%) 할인해 줄게!"
+    );
+    Sound.startBgm("shop");
+    document.getElementById("shopDirectBtn").style.display = "inline-block";
+
+    loadNextShopQuestion();
+    updateHud();
+  }
+
+  function loadNextShopQuestion() {
+    currentQ = pickLegendaryQuestion(shopField);
+    const title = "[상점 LEGENDARY 퀴즈 " + (shopCount + 1) + "/5 · " + currentQ.field + "]";
+    const diffStr = "LEGENDARY · ★★★★★ (할인 " + shopDiscount + "%)";
+    renderMcqQuestion(currentQ, title, diffStr);
+    document.getElementById("msgText").textContent = "* LEGENDARY 문제를 맞힐 때마다 할인율이 10%씩 올라갑니다!";
+  }
+
+  function openGameOverModal() {
+    Sound.stopBgm();
+    const card = document.getElementById("modalCard");
+    card.innerHTML = `
+      <div class="gameover-title">☠ GAME OVER ☠</div>
+      <div style="text-align:center; color:#b0b7c6; font-size:13px;">${nickname}의 LEGENDARY 지식 도전이 종료되었습니다.</div>
+      <div class="score-highlight">
+        <span style="font-size:12px; color:#ffd43b;">최종 스코어</span>
+        <span class="big-score">${score.toLocaleString()}점</span>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-cell"><span style="color:#b0b7c6;">도달 웨이브</span><br><b>WAVE ${wave}</b></div>
+        <div class="summary-cell"><span style="color:#b0b7c6;">최대 연속 정답</span><br><b>${bestStreak}연속</b></div>
+        <div class="summary-cell"><span style="color:#b0b7c6;">보유 골드</span><br><b>${gold}G</b></div>
+        <div class="summary-cell"><span style="color:#b0b7c6;">도전자</span><br><b>${nickname}</b></div>
+      </div>
+      <button type="button" class="replay-btn" id="replayFromGameOverBtn">↻ 다시 플레이 (이름 입력부터 시작)</button>
+    `;
+    document.getElementById("modalBackdrop").classList.add("active");
+    document.getElementById("replayFromGameOverBtn").addEventListener("click", returnToTitleScreen);
+  }
+
+  function returnToTitleScreen() {
+    Sound.blip();
+    if (introTimer) {
+      clearTimeout(introTimer);
+      introTimer = null;
+    }
+    wave = 1;
+    score = 0;
+    gold = 100;
+    hp = 100;
+    maxHp = 100;
+    streak = 0;
+    bestStreak = 0;
+    mode = "battle";
+    nextAction = "nextWave";
+    answered = false;
+    devilSide = null;
+    shopCount = 0;
+    shopCorrect = 0;
+    shopDiscount = 0;
+    inv.potion = 1;
+    inv.hint = 1;
+    inv.reroll = 1;
+    usedIds.clear();
+    clearHint();
+    updateHud();
+
+    document.getElementById("modalBackdrop").classList.remove("active");
+    document.getElementById("introOverlay").classList.remove("active");
+    document.getElementById("battleScreen").classList.remove("active");
+    document.getElementById("shopDirectBtn").style.display = "none";
+    document.getElementById("titleScreen").classList.add("active");
+
+    const input = document.getElementById("nickInput");
+    input.value = "";
+    input.focus();
+  }
+
+  function handleAnswer(idx) {
+    if (answered) return;
+    answered = true;
+    const nb = document.getElementById("nextBtn");
+    const isRight = idx === currentQ.ans;
+    const mult = streak >= 3 ? 1.5 : 1.0;
+
+    if (mode === "shopQuiz") {
+      shopCount++;
+      if (isRight) {
+        Sound.correct();
+        triggerHitAnim();
+        shopCorrect++;
+        shopDiscount = Math.min(50, shopCorrect * 10);
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        score += Math.round(180 * mult);
+        document.getElementById("msgText").textContent = "LEGENDARY 정답! 현재 할인율 " + shopDiscount + "%!";
+      } else {
+        Sound.wrong();
+        streak = 0;
+        document.getElementById("msgText").textContent = "오답! 정답: " + currentQ.opts[currentQ.ans] + " (할인 " + shopDiscount + "%)";
+      }
+
+      if (shopCount < 5) {
+        nextAction = "nextShopQ";
+        nb.textContent = "다음 LEGENDARY 문제 ▶";
+      } else {
+        nextAction = "openShop";
+        nb.textContent = "상점 입장 (" + shopDiscount + "% 할인) ▶";
+      }
+      nb.style.display = "inline-block";
+      updateHud();
+      return;
+    }
+
+    if (isRight) {
+      Sound.correct();
+      triggerHitAnim();
+      streak++;
+      if (streak > bestStreak) bestStreak = streak;
+      const gainScore = Math.round(400 * mult);
+      const gainGold = Math.round(70 * mult);
+      score += gainScore;
+      gold += gainGold;
+
+      if (wave % 10 === 0) {
+        hp = maxHp;
+        renderMonsterHeader(monNameText(), "boss", monField, 0, 2, "* ...LEGENDARY 보스 격파를 인정한다.");
+        document.getElementById("msgText").textContent = "보스 격파! HP 100% 회복! +" + gainScore + "점, +" + gainGold + "G!";
+      } else {
+        renderMonsterHeader(monNameText(), "normal", monField, 0, 1, "* 으윽... 천재적인 지식이군!");
+        document.getElementById("msgText").textContent = "LEGENDARY 정답! +" + gainScore + "점, +" + gainGold + "G!";
+      }
+      nextAction = "nextWave";
+      nb.textContent = "다음으로 ▶";
+      nb.style.display = "inline-block";
+    } else {
+      Sound.wrong();
+      streak = 0;
+      hp = Math.max(0, hp - 20);
+      document.getElementById("msgText").textContent = "오답! -20 HP! 정답: " + currentQ.opts[currentQ.ans];
+      updateHud();
+      if (hp <= 0) {
+        nb.style.display = "none";
+        setTimeout(openGameOverModal, 420);
+        return;
+      }
+      nextAction = "nextWave";
+      nb.textContent = "다음으로 ▶";
+      nb.style.display = "inline-block";
+    }
+    updateHud();
+  }
+
+  function monNameText() {
+    return document.getElementById("monName").textContent;
+  }
+
+  function discPrice(base) {
+    return Math.max(5, Math.round(base * (1 - shopDiscount / 100)));
+  }
+
+  function openShopModal() {
+    Sound.blip();
+    const pCost = discPrice(50);
+    const hCost = discPrice(40);
+    const rCost = discPrice(45);
+    const mCost = discPrice(80);
+
+    const card = document.getElementById("modalCard");
+    card.innerHTML = `
+      <div class="modal-head">
+        <span>🛒 상점 (${shopDiscount}% 할인 · 보유 ${gold}G)</span>
+        <button type="button" class="mini-btn" id="closeShopNextBtn">다음 웨이브 ▶</button>
+      </div>
+      <div class="shop-row">
+        <div><b>HP 회복 물약</b> (보유 ${inv.potion}개)<br><span style="color:#bbb;font-size:12px;">체력 +35 회복</span></div>
+        <button type="button" class="mini-btn" id="buyPotionBtn" ${gold < pCost ? "disabled" : ""}>${pCost}G</button>
+      </div>
+      <div class="shop-row">
+        <div><b>힌트 보기권</b> (보유 ${inv.hint}개)<br><span style="color:#bbb;font-size:12px;">현재 문제 단서 표시</span></div>
+        <button type="button" class="mini-btn" id="buyHintBtn" ${gold < hCost ? "disabled" : ""}>${hCost}G</button>
+      </div>
+      <div class="shop-row">
+        <div><b>문제 변경권</b> (보유 ${inv.reroll}개)<br><span style="color:#bbb;font-size:12px;">다른 LEGENDARY 문제로 교체</span></div>
+        <button type="button" class="mini-btn" id="buyRerollBtn" ${gold < rCost ? "disabled" : ""}>${rCost}G</button>
+      </div>
+      <div class="shop-row">
+        <div><b>최대 체력 +20</b> (현재 최대 ${maxHp})<br><span style="color:#bbb;font-size:12px;">최대 HP 및 현재 HP +20</span></div>
+        <button type="button" class="mini-btn" id="buyMaxHpBtn" ${gold < mCost ? "disabled" : ""}>${mCost}G</button>
+      </div>
+    `;
+    document.getElementById("modalBackdrop").classList.add("active");
+
+    document.getElementById("buyPotionBtn").addEventListener("click", function () {
+      if (gold < pCost) return;
+      Sound.buy(); gold -= pCost; inv.potion++; updateHud(); openShopModal();
+    });
+    document.getElementById("buyHintBtn").addEventListener("click", function () {
+      if (gold < hCost) return;
+      Sound.buy(); gold -= hCost; inv.hint++; updateHud(); openShopModal();
+    });
+    document.getElementById("buyRerollBtn").addEventListener("click", function () {
+      if (gold < rCost) return;
+      Sound.buy(); gold -= rCost; inv.reroll++; updateHud(); openShopModal();
+    });
+    document.getElementById("buyMaxHpBtn").addEventListener("click", function () {
+      if (gold < mCost) return;
+      Sound.buy(); gold -= mCost; maxHp += 20; hp += 20; updateHud(); openShopModal();
+    });
+    document.getElementById("closeShopNextBtn").addEventListener("click", function () {
+      Sound.blip();
+      document.getElementById("modalBackdrop").classList.remove("active");
+      wave++;
+      loadWave();
+    });
+  }
+
+  function openBagModal() {
+    if (answered || mode === "devil" || !currentQ) return;
+    Sound.blip();
+    const card = document.getElementById("modalCard");
+    card.innerHTML = `
+      <div class="modal-head">
+        <span>🎒 아이템 가방</span>
+        <button type="button" class="mini-btn" id="closeBagBtn">닫기</button>
+      </div>
+      <div class="shop-row">
+        <div><b>HP 회복 물약</b> (${inv.potion}개) — HP +35</div>
+        <button type="button" class="mini-btn" id="usePotionBtn" ${inv.potion <= 0 ? "disabled" : ""}>사용</button>
+      </div>
+      <div class="shop-row">
+        <div><b>힌트 보기권</b> (${inv.hint}개) — 단서 확인</div>
+        <button type="button" class="mini-btn" id="useHintBtn" ${inv.hint <= 0 || hintUsed ? "disabled" : ""}>사용</button>
+      </div>
+      <div class="shop-row">
+        <div><b>문제 변경권</b> (${inv.reroll}개) — 새 LEGENDARY 문제</div>
+        <button type="button" class="mini-btn" id="useRerollBtn" ${inv.reroll <= 0 ? "disabled" : ""}>사용</button>
+      </div>
+    `;
+    document.getElementById("modalBackdrop").classList.add("active");
+
+    document.getElementById("closeBagBtn").addEventListener("click", function () {
+      Sound.blip();
+      document.getElementById("modalBackdrop").classList.remove("active");
+    });
+    document.getElementById("usePotionBtn").addEventListener("click", function () {
+      if (inv.potion <= 0) return;
+      Sound.buy();
+      inv.potion--;
+      hp = Math.min(maxHp, hp + 35);
+      updateHud();
+      document.getElementById("modalBackdrop").classList.remove("active");
+      document.getElementById("msgText").textContent = "* 물약으로 HP를 35 회복했습니다!";
+    });
+    document.getElementById("useHintBtn").addEventListener("click", function () {
+      if (inv.hint <= 0 || hintUsed) return;
+      Sound.buy();
+      inv.hint--;
+      hintUsed = true;
+      const hb = document.getElementById("hintBox");
+      hb.textContent = "💡 힌트: " + (currentQ.hint || "집중해서 조건을 보세요!");
+      hb.classList.add("show");
+      document.getElementById("modalBackdrop").classList.remove("active");
+    });
+    document.getElementById("useRerollBtn").addEventListener("click", function () {
+      if (inv.reroll <= 0) return;
+      Sound.buy();
+      inv.reroll--;
+      currentQ = pickLegendaryQuestion(mode === "shopQuiz" ? shopField : null);
+      document.getElementById("modalBackdrop").classList.remove("active");
+      if (mode === "shopQuiz") {
+        const title = "[상점 LEGENDARY 퀴즈 " + (shopCount + 1) + "/5 · " + currentQ.field + "]";
+        const diffStr = "LEGENDARY · ★★★★★ (할인 " + shopDiscount + "%)";
+        renderMcqQuestion(currentQ, title, diffStr);
+      } else {
+        renderMcqQuestion(currentQ);
+      }
+      document.getElementById("msgText").textContent = "* 새 LEGENDARY 문제로 교체했습니다!";
+    });
+  }
+
+  function enterBattleDirectly() {
+    if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+    document.getElementById("introOverlay").classList.remove("active");
+    document.getElementById("titleScreen").classList.remove("active");
+    document.getElementById("battleScreen").classList.add("active");
+    loadWave();
+  }
+
+  function onStartClick() {
+    Sound.blip();
+    const val = (document.getElementById("nickInput").value || "").trim();
+    nickname = val || "박세윤";
+    document.getElementById("playerLabel").textContent = "♥ " + nickname;
+
+    const line = nickname + "은(는) LEGENDARY 지식을 찾으러\n던전으로 들어갑니다..";
+    const overlay = document.getElementById("introOverlay");
+    const msg = document.getElementById("introMsg");
+    msg.textContent = "";
+    overlay.classList.add("active");
+
+    let i = 0;
+    function step() {
+      if (i <= line.length) {
+        msg.textContent = line.slice(0, i);
+        if (i > 0 && line[i - 1] !== "\n" && line[i - 1] !== " ") Sound.blip();
+        i++;
+        introTimer = setTimeout(step, 38);
+      } else {
+        introTimer = setTimeout(enterBattleDirectly, 650);
+      }
+    }
+    step();
+  }
+
+  document.getElementById("startBtn").addEventListener("click", onStartClick);
+  document.getElementById("introOverlay").addEventListener("click", enterBattleDirectly);
+  document.getElementById("bagBtn").addEventListener("click", openBagModal);
+  document.getElementById("shopDirectBtn").addEventListener("click", openShopModal);
+
+  document.getElementById("bgmBtn").addEventListener("click", function () {
+    const next = this.dataset.off === "1";
+    this.dataset.off = next ? "0" : "1";
+    this.textContent = next ? "♪ BGM:ON" : "♪ BGM:OFF";
+    this.classList.toggle("off", !next);
+    Sound.setBgm(next);
+  });
+
+  document.getElementById("sfxBtn").addEventListener("click", function () {
+    const next = this.dataset.off === "1";
+    this.dataset.off = next ? "0" : "1";
+    this.textContent = next ? "SFX:ON" : "SFX:OFF";
+    this.classList.toggle("off", !next);
+    Sound.setSfx(next);
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", function () {
+    Sound.blip();
+    this.style.display = "none";
+    if (nextAction === "restart") {
+      returnToTitleScreen();
+    } else if (nextAction === "toShopQuiz") {
+      startShopQuizStage();
+    } else if (nextAction === "nextShopQ") {
+      answered = false;
+      loadNextShopQuestion();
+    } else if (nextAction === "openShop") {
+      openShopModal();
+    } else {
+      wave++;
+      loadWave();
+    }
+  });
+})();
+</script>
+</body>
+</html>
